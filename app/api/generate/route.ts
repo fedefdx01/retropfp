@@ -51,9 +51,10 @@ export async function GET(req: Request) {
     .png()
     .toBuffer();
 
-  // Convert Buffer to an exact ArrayBuffer slice for Web Response
-  const arrayBuf = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
-  return new Response(arrayBuf, {
+  // Create a fresh ArrayBuffer to avoid SharedArrayBuffer typing
+  const ab = new ArrayBuffer(out.byteLength);
+  new Uint8Array(ab).set(out);
+  return new Response(ab, {
     status: 200,
     headers: {
       'Content-Type': 'image/png',
